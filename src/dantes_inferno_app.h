@@ -643,8 +643,15 @@ class DantesInfernoApp : public rex::ReXApp {
   }
 
   rex::graphics::CommandProcessor* GetCommandProcessor() {
-    auto* graphics = dynamic_cast<rex::graphics::GraphicsSystem*>(
-        runtime() ? runtime()->graphics_system() : nullptr);
+    rex::system::IGraphicsSystem* system = runtime() ? runtime()->graphics_system() : nullptr;
+#ifdef DANTESINFERNO_NATIVE_RENDERER
+    auto* graphics = dynamic_cast<rex::graphics::GraphicsSystem*>(system);
+#else
+    // Without the native renderer the graphics system is always the
+    // rexgpu-xenos plugin's, a GraphicsSystem whose typeinfo only the plugin
+    // has, so dynamic_cast would not link.
+    auto* graphics = static_cast<rex::graphics::GraphicsSystem*>(system);
+#endif
     return graphics ? graphics->command_processor() : nullptr;
   }
 

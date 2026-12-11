@@ -51,12 +51,21 @@ set(DANTESINFERNO_SOURCES
     src/overlay/fps_overlay.cpp
     src/overlay/overlay_style.cpp
     src/overlay/shader_progress.cpp
-    # D3D hooks: strong overrides of the generated weak aliases, so in the exe.
-    src/renderer/d3d_hooks.cpp
-    src/renderer/renderdoc_capture.cpp
-    src/renderer/state_verifier.cpp
-    src/renderer/guest_gpu_state.cpp
 )
+
+if(DANTESINFERNO_NATIVE_RENDERER)
+    # D3D hooks: strong overrides of the generated weak aliases, so in the exe.
+    list(APPEND DANTESINFERNO_SOURCES
+        src/renderer/d3d_hooks.cpp
+        src/renderer/renderdoc_capture.cpp
+        src/renderer/state_verifier.cpp
+        src/renderer/guest_gpu_state.cpp
+    )
+else()
+    # No DiligentCore: renderer=dante is unavailable, the game renders with
+    # the rexgpu-xenos plugin only.
+    list(APPEND DANTESINFERNO_SOURCES src/renderer/renderer_stub.cpp)
+endif()
 
 if(WIN32)
     list(APPEND DANTESINFERNO_SOURCES src/dantes_inferno.rc)
